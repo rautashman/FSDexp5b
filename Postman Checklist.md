@@ -184,3 +184,46 @@ npm run index:test
   - documentsExamined
   - executionTimeMs
   - nReturned
+
+**20. Explain Plan by Name Index**
+- Method: GET
+- URL: http://localhost:3000/users/explain?type=name
+- Body: none
+- Expected: JSON with
+  - queryPlanner.winningPlan
+  - executionStats.totalKeysExamined
+  - executionStats.totalDocsExamined
+  - executionStats.executionTimeMillis
+  - executionStats.nReturned
+- Verification: check winningPlan for IXSCAN
+
+**21. Explain Plan by Compound Index (email + age)**
+- Method: GET
+- URL: http://localhost:3000/users/explain?type=emailAge
+- Body: none
+- Expected: explain JSON for compound filter
+- Verification: compare totalKeysExamined vs totalDocsExamined
+
+**22. Explain Plan by Multikey Index (hobbies)**
+- Method: GET
+- URL: http://localhost:3000/users/explain?type=hobby
+- Body: none
+- Expected: explain JSON for hobbies filter
+- Verification: winningPlan should prefer index scan path
+
+**23. Explain Plan by Text Index (bio)**
+- Method: GET
+- URL: http://localhost:3000/users/explain?type=text
+- Body: none
+- Expected: explain JSON for text search
+- Verification: check planner stages and stats counters
+
+**24. Explain Plan with Custom Query Values**
+- Method: GET
+- URL examples:
+  - http://localhost:3000/users/explain?type=name&name=Alice%20Johnson
+  - http://localhost:3000/users/explain?type=emailAge&email=cara@example.com&age=30
+  - http://localhost:3000/users/explain?type=hobby&hobby=gaming
+  - http://localhost:3000/users/explain?type=text&text=developer
+- Body: none
+- Expected: query in response should match query params and stats should update accordingly

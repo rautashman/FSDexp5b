@@ -23,7 +23,7 @@ async function runExplainTest(title, query) {
 async function seedData() {
   await User.deleteMany({});
 
-  await User.insertMany([
+  const baseUsers = [
     {
       name: 'Alice Johnson',
       email: 'alice@example.com',
@@ -60,7 +60,31 @@ async function seedData() {
       userId: 'USR-TTL-001',
       createdAt: new Date()
     }
-  ]);
+  ];
+
+  const hobbySets = [
+    ['reading', 'gaming'],
+    ['music', 'travel'],
+    ['sports', 'coding'],
+    ['photography', 'cooking'],
+    ['gaming', 'fitness']
+  ];
+
+  const generatedUsers = Array.from({ length: 46 }, (_, index) => {
+    const id = index + 1;
+    const padded = String(id).padStart(2, '0');
+    return {
+      name: `Sample User ${padded}`,
+      email: `sample${padded}@example.com`,
+      age: 20 + (id % 31),
+      hobbies: hobbySets[index % hobbySets.length],
+      bio: `Sample profile ${padded} for index testing with developer and engineer keywords`,
+      userId: `USR-${2000 + id}`,
+      createdAt: new Date(Date.now() - id * 60 * 1000)
+    };
+  });
+
+  await User.insertMany([...baseUsers, ...generatedUsers]);
 }
 
 async function main() {

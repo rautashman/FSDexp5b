@@ -222,6 +222,11 @@ Index synchronization:
 - `GET /users/search/text?q=developer`
 - uses text index and text relevance sorting
 
+5. Explain index usage (debug)
+- `GET /users/explain?type=name|emailAge|hobby|text`
+- runs `find(query).explain("executionStats")`
+- returns planner and execution metrics for Postman verification
+
 5. Advanced list query through `GET /users`
 - supports:
   - `page`, `limit`
@@ -271,6 +276,7 @@ Execution steps:
 2. call `User.syncIndexes()`
 3. remove existing sample users (`deleteMany`)
 4. insert sample dataset (`insertMany`)
+   - includes around 50 sample users for more realistic index scans
 5. run multiple test queries, each targeting one index type
 6. for each query, execute:
    - `User.collection.find(query).explain("executionStats")`
@@ -347,4 +353,4 @@ npm install
 - add route-level validation using request validators
 - add authentication and role-based authorization
 - add automated tests for endpoints
-- add a protected debug endpoint for explain plans in Postman
+- protect the debug explain endpoint with auth in production environments

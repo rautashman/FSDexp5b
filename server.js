@@ -61,6 +61,26 @@ function buildUserQuery(queryString) {
   return query;
 }
 
+function buildExplainQuery(type, queryString) {
+  switch (type) {
+    case 'name':
+      return { name: queryString.name || 'Alice Johnson' };
+    case 'emailAge': {
+      const age = Number(queryString.age);
+      return {
+        email: queryString.email || 'cara@example.com',
+        age: Number.isFinite(age) ? age : 30
+      };
+    }
+    case 'hobby':
+      return { hobbies: queryString.hobby || 'gaming' };
+    case 'text':
+      return { $text: { $search: queryString.text || 'developer' } };
+    default:
+      return null;
+  }
+}
+
 app.get('/health', (req, res) => {
   res.json({ status: 'ok' });
 });
@@ -164,6 +184,39 @@ app.get('/users/search/text', async (req, res) => {
       .sort({ score: { $meta: 'textScore' } });
 
     res.json(users);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Explain query execution to verify index usage in Postman.
+app.get('/users/explain', async (req, res) => {
+  try {
+    const type = (req.query.type || 'name').trim();
+    const query = buildExplainQuery(type, req.query);
+
+    if (!query) {
+      return res.status(400).json({
+        error: 'invalid type. Use one of: name, emailAge, hobby, text'
+      });
+    }
+
+    const explain = await User.collection.find(query).explain('executionStats');
+    const stats = explain.executionStats || {};
+
+    res.json({
+      type,
+      query,
+      queryPlanner: {
+        winningPlan: explain.queryPlanner?.winningPlan || null
+      },
+      executionStats: {
+        totalKeysExamined: stats.totalKeysExamined,
+        totalDocsExamined: stats.totalDocsExamined,
+        executionTimeMillis: stats.executionTimeMillis,
+        nReturned: stats.nReturned
+      }
+    });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

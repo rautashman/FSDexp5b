@@ -31,6 +31,7 @@
 - GET /users/filter?email=alice@example.com&age=24
 - GET /users/hobbies?hobby=gaming
 - GET /users/search/text?q=developer
+- GET /users/explain?type=name|emailAge|hobby|text
 
 ### Sorting and Pagination through GET /users
 
@@ -65,7 +66,25 @@ Run:
 
 npm run index:test
 
-The script inserts sample data and prints explain(executionStats) metrics:
+The script inserts around 50 sample users and prints explain(executionStats) metrics:
 - keysExamined
 - documentsExamined
 - executionTimeMs
+
+## Postman Index Explain Checks
+
+Use these requests to validate index usage directly from API responses:
+
+- GET /users/explain?type=name
+- GET /users/explain?type=emailAge
+- GET /users/explain?type=hobby
+- GET /users/explain?type=text
+
+Returned fields include:
+- queryPlanner.winningPlan
+- executionStats.totalKeysExamined
+- executionStats.totalDocsExamined
+- executionStats.executionTimeMillis
+- executionStats.nReturned
+
+Tip: In winningPlan, look for IXSCAN to confirm index usage.
